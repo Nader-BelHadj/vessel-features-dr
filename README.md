@@ -29,6 +29,7 @@ The scripts are the ones that were run, with their original comments. Each one r
 | `e13.py` | Fusion methods, thresholds, calibration, overlap (S11, S12; needs `e11.py`) | `02e07552a0e23250` |
 | `overlap_training_photographs.py` | Search for training photographs of the vessel model in the five datasets (S10) | `d7459d81d37d3e69` |
 | `overlap_results_without_shared.py` | Results without the shared IDRiD photographs (S10; needs `e11.py`, and `measurements_idrid_reta_overlap.py` renamed `e12.py`) | not given |
+| `intervals_patients_photographs.py` | Intervals of EyePACS over patients and over photographs, versions of the libraries (S9, S15; needs `e11.py`) | not given |
 
 `vx.py` runs the VascX vessel model. `explain_resolution.py` and `explain_expert_drawings.py` need it beside them.
 
