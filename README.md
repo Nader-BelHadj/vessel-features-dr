@@ -31,6 +31,7 @@ The scripts are the ones that were run, with their original comments. Each one r
 | `overlap_results_without_shared.py` | Results without the shared IDRiD photographs (S10; needs `e11.py`, and `measurements_idrid_reta_overlap.py` renamed `e12.py`) | not given |
 | `intervals_patients_photographs.py` | Intervals of EyePACS over patients and over photographs, versions of the libraries (S9, S15; needs `e11.py`) | not given |
 | `folds_whole_datasets.py` | Fusion repeated with whole datasets as folds (S9; needs `e11.py`) | `c791400018acc8d4` |
+| `planted_signal_usual_evaluation.py` | Check of the test itself: planted signal, and a usual evaluation (S16; needs `e11.py`) | `eddd4dfb6ffb57a4` |
 
 `vx.py` runs the VascX vessel model. `explain_resolution.py` and `explain_expert_drawings.py` need it beside them.
 
