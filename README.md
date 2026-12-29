@@ -27,6 +27,8 @@ The scripts are the ones that were run, with their original comments. Each one r
 | `explain_expert_drawings.py` | Explanation: expert drawings of abnormal vessels against the vessel maps (S13) | `0abff6aa1df8b884` |
 | `e11.py` | Robustness (S9) | `84b7412e7b5a0c70` |
 | `e13.py` | Fusion methods, thresholds, calibration, overlap (S11, S12; needs `e11.py`) | `02e07552a0e23250` |
+| `overlap_training_photographs.py` | Search for training photographs of the vessel model in the five datasets (S10) | `d7459d81d37d3e69` |
+| `overlap_results_without_shared.py` | Results without the shared IDRiD photographs (S10; needs `e11.py`, and `measurements_idrid_reta_overlap.py` renamed `e12.py`) | not given |
 
 `vx.py` runs the VascX vessel model. `explain_resolution.py` and `explain_expert_drawings.py` need it beside them.
 
