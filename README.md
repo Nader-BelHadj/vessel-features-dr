@@ -49,4 +49,4 @@ APTOS 2019, EyePACS, Messidor-2, IDRiD, DDR, MAPLES-DR and Refined IDRiD must be
 
 ## Licence
 
-No licence has been chosen yet. Please contact the authors before reuse.
+MIT licence, see `LICENSE`. It covers the code of this repository only. The VascX models, our earlier method in its own repository and the photographs keep their own terms.
