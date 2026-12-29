@@ -1,6 +1,6 @@
 # Vessel topology and vessel measurements, severe versus proliferative diabetic retinopathy
 
-Code of the article "Do vessel features add to a deep network for severe versus proliferative diabetic retinopathy? A controlled evaluation on unseen datasets".
+Code of the article "Do vessel features add to a deep network for severe versus proliferative diabetic retinopathy? A controlled evaluation on held-out datasets".
 
 The scripts are the ones that were run, with their original comments. Each one reads the outputs of the steps before it from `/kaggle/input` (or the folder in the variable `E4_IN`) and writes to `/kaggle/working` (or `E4_OUT`). In the comments, "hospital" means "dataset" and "density" means "vessel measurements".
 
