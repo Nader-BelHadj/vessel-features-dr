@@ -1,0 +1,44 @@
+# Vessel topology and vessel measurements, severe versus proliferative diabetic retinopathy
+
+Code of the article "Do vessel features add to a deep network for severe versus proliferative diabetic retinopathy? A controlled evaluation on unseen datasets".
+
+The scripts are the ones that were run, with their original comments. Each one reads the outputs of the steps before it from `/kaggle/input` (or the folder in the variable `E4_IN`) and writes to `/kaggle/working` (or `E4_OUT`). In the comments, "hospital" means "dataset" and "density" means "vessel measurements".
+
+| File | What it does | SHA-256, first 16 characters |
+| --- | --- | --- |
+| `01a_vessel_maps_four_datasets.ipynb` | Vessel and disc maps (part 1 of 3; the other parts differ only by the part number) | not given |
+| `01b_vessel_maps_eyepacs.py` | The same maps for EyePACS | `0c8c07f96063c68f` |
+| `01c_crops_eyepacs.py` | Retina crops for EyePACS | `1e798b69a395e82f` |
+| `feat.py` | Topology (48) and vessel measurements (32) | `1f7f6a765a8b48b4` |
+| `train.py` | EfficientNet-B4, one dataset held out in turn | `2223be8b2602348d` |
+| `train_eyepacs.py` | EfficientNet-B4 trained on the four datasets, applied to EyePACS | `8341ae2723784815` |
+| `topology_main.py` | Topology: main comparison on the four datasets | `4087b8717fe6dbbf` |
+| `topology_skeleton_branch_points.py` | Topology: skeleton and branch-point topology (S2) | `a8ffb9ee7b2ea1cb` |
+| `topology_earlier_method.py` | Topology: our earlier published method (S8) | `ade2e2befa014ada` |
+| `rips2d.cpp` | Topology: exact persistence of points on a pixel grid, also written by the script above | `3e019d9c6abd82ad` |
+| `topology_earlier_method_standardised.py` | Topology: the same with standardised topology (S8) | `381609b6b060dce8` |
+| `topology_other_eyes_eyepacs.py` | Topology: topology of other eyes on EyePACS (needs `e11.py`) | `fc3437e0902a3c0e` |
+| `measurements_four_datasets_quality.py` | Measurements: vessel measurements and photo quality, four datasets (S6) | `9b07ee3dcc31afe3` |
+| `measurements_confirmation_eyepacs.py` | Measurements: planned confirmation on EyePACS | `655aaf1a6b3a13af` |
+| `measurements_idrid_reta_overlap.py` | IDRiD photographs shared with the vessel model (S10) | `2803d363d6cc1e32` |
+| `explain_loops.py` | Explanation: loop counts by grade (S3) | `0551d7eabf9ba150` |
+| `explain_local_clusters.py` | Explanation: local clusters of loops (S2) | `73b36bd2f5dbd743` |
+| `explain_resolution.py` | Explanation: image resolution (S4) | `26ecf6e06c39607e` |
+| `explain_expert_drawings.py` | Explanation: expert drawings of abnormal vessels against the vessel maps (S13) | `0abff6aa1df8b884` |
+| `e11.py` | Robustness (S9) | `84b7412e7b5a0c70` |
+| `e13.py` | Fusion methods, thresholds, calibration, overlap (S11, S12; needs `e11.py`) | `02e07552a0e23250` |
+
+`vx.py` runs the VascX vessel model. `explain_resolution.py` and `explain_expert_drawings.py` need it beside them.
+
+## Data
+
+APTOS 2019, EyePACS, Messidor-2, IDRiD, DDR, MAPLES-DR and Refined IDRiD must be downloaded from their providers. No photograph is included here.
+
+## Other code used
+
+- Vessel model: VascX, https://github.com/Eyened/rtnls_vascx_models (non-commercial licence)
+- Our earlier method: https://github.com/Nader-BelHadj/plosene, commit 09bff48
+
+## Licence
+
+No licence has been chosen yet. Please contact the authors before reuse.
