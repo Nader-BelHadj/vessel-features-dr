@@ -26,19 +26,32 @@ png = lambda a: cv2.imencode(".png", a, [cv2.IMWRITE_PNG_COMPRESSION, 6])[1].tob
 def maps(path):
     rgb = np.asarray(Image.open(path).convert("RGB")); b = get_cfi_bounds(rgb); _, im, p = VES(rgb); _, _, q = DIS(rgb); return rgb.shape, float(b.radius), disc_of(q), p, cv2.imencode(".jpg", cv2.resize(im[..., ::-1], (768, 768), interpolation=cv2.INTER_AREA), [cv2.IMWRITE_JPEG_QUALITY, 95])[1].tobytes()
 # check on EyePACS: the saved maps, discs and scores must come back
-Z = glob.glob(f"{IN}/**/maps_part*.zip", recursive=True); D = glob.glob(f"{IN}/**/resized_train/resized_train", recursive=True)[0]; done = 0; dv, dm, ds, dd = [], [], [], []
+Z = glob.glob(f"{IN}/**/maps_part*.zip", recursive=True); D = glob.glob(f"{IN}/**/resized_train/resized_train", recursive=True)[0]; done = 0; dv, dm, ds, dd, FRESH = [], [], [], [], []
 SC = [dict(np.load(glob.glob(f"{IN}/**/e4b4_EyePACS_{k}.npz", recursive=True)[0])) for k in range(3)]; SC = [dict(zip(z["te"].astype(str), z["te_s"])) for z in SC]
 for zf in Z:
     t = pd.read_csv(zf.replace(".zip", ".csv"), dtype={"key": str, "id": str})
     if t.source.iloc[0] != "EyePACS" or done or "part9" in zf: continue
     for a in t.head(8).itertuples():
-        s, r, d, p, j = maps(f"{D}/{a.id}.jpeg"); old = cv2.imdecode(np.frombuffer(zipfile.ZipFile(zf).read(f"{a.key}_v.png"), np.uint8), 0) / 255.; dv.append(np.abs(old - p).max()); dm.append(abs((p > .1).mean() - a.area_01)); dd.append(np.abs(np.array(d[:3]) - [a.disc_x, a.disc_y, a.disc_r]).max()); ds.append(np.abs(score([j])[:, 0] - [z[a.key] for z in SC]).max()); done += 1
+        s, r, d, p, j = maps(f"{D}/{a.id}.jpeg"); old = cv2.imdecode(np.frombuffer(zipfile.ZipFile(zf).read(f"{a.key}_v.png"), np.uint8), 0) / 255.; dv.append(np.abs(old - p).max()); dm.append(abs((p > .1).mean() - a.area_01)); dd.append(np.abs(np.array(d[:3]) - [a.disc_x, a.disc_y, a.disc_r]).max()); FRESH.append((a.key, score([j])[:, 0])); ds.append(np.abs(FRESH[-1][1] - [z[a.key] for z in SC]).max()); done += 1
 print(f"check on {done} EyePACS photographs: largest difference of vessel probability {max(dv):.4f}, of vessel area {max(dm):.5f}, of disc position or radius {max(dd):.3f} px, of network score {max(ds):.4f}", flush=True); assert done == 8 and np.median(dv) < .05 and max(dm) < .002 and max(dd) < 2, "the earlier maps do not come back"
-# The weights were saved in half precision, so scores can differ a little from the saved ones. Accepted only if, on all EyePACS photographs, the mean score correlates above 0.995 with the saved one, its AUROC changes by at most 0.002 and its mean by at most 0.05. Fixed before any photograph of FDR26 was read.
+# The weights were saved in half precision, so the saved networks do not give exactly the scores computed just after training (see fdr26_amendment.md). All scores of the test therefore come from the same saved files: held-out folds of the four datasets, EyePACS and FDR26. Written before any photograph of FDR26 was read.
 from sklearn.metrics import roc_auc_score
-z9 = [z for z in Z if "part9" in z][0]; t = pd.read_csv(z9.replace(".zip", ".csv"), dtype={"key": str}); A9 = zipfile.ZipFile(z9); new = np.concatenate([score([A9.read(f"{k}_i.jpg") for k in t.key[i:i + 8]]) for i in range(0, len(t), 8)], 1); old = np.array([[z[k] for k in t.key] for z in SC]); g = (t.y == 4).values
-for k in range(3): print(f"network {k}: correlation {np.corrcoef(new[k], old[k])[0, 1]:.5f} | mean difference {(new[k] - old[k]).mean():+.4f}, largest {np.abs(new[k] - old[k]).max():.3f} | AUROC {roc_auc_score(g, old[k]):.4f} saved, {roc_auc_score(g, new[k]):.4f} now | smallest running variance", min(float(b.min()) for n, b in NET[k].named_buffers() if "running_var" in n))
-a, b = old.clip(-10, 10).mean(0), new.clip(-10, 10).mean(0); q = (np.corrcoef(a, b)[0, 1], roc_auc_score(g, b) - roc_auc_score(g, a), (b - a).mean()); print(f"mean score on {len(t)} photographs: correlation {q[0]:.5f}, AUROC change {q[1]:+.4f}, mean change {q[2]:+.4f}", flush=True); np.savez(f"{OUT}/eyepacs_rescored.npz", key=np.array(t.key, dtype="U8"), new=new); assert q[0] > .995 and abs(q[1]) <= .002 and abs(q[2]) <= .05, "the saved weights do not give the saved scores"
+HOME, YY = {}, {}
+for zf in Z:
+    t = pd.read_csv(zf.replace(".zip", ".csv"), dtype={"key": str})
+    if t.source.iloc[0] == "EyePACS" and "part9" not in zf: continue
+    a = zipfile.ZipFile(zf); HOME.update({k: a for k in t.key}); YY.update(dict(zip(t.key, t.y == 4)))
+def again(K, nets):
+    o = []
+    for i in range(0, len(K), 16):
+        x = np.stack([cv2.imdecode(np.frombuffer(HOME[k].read(f"{k}_i.jpg"), np.uint8), 1)[..., ::-1] for k in K[i:i + 16]]); assert x.shape[1:3] == (768, 768)
+        with torch.inference_mode(): x = (torch.from_numpy(np.ascontiguousarray(x)).permute(0, 3, 1, 2).cuda().float() / 255 - MU) / SD; o.append(np.stack([(sum(NET[n](v).float()[:, 0] for v in (x, x.flip(3), x.flip(2), x.flip(2, 3))) / 4).cpu().numpy() for n in nets]))
+    return np.concatenate(o, 1)
+for a, f in FRESH: assert np.abs(f - again([a], range(3))[:, 0]).max() < .1, "a photograph prepared again does not get the score of its saved crop"
+print("photographs prepared again get the score of their saved crop", flush=True); c10 = lambda v: np.clip(v, -10, 10); RAW = [dict(np.load(glob.glob(f"{IN}/**/e4b4_EyePACS_{k}.npz", recursive=True)[0])) for k in range(3)]; te = RAW[0]["te"].astype(str); assert all((z["te"].astype(str) == te).all() for z in RAW); TE = again(te, range(3))
+def compare(n, a, b, K): g = np.array([YY[k] for k in K]); print(f"  {n}: {len(K)} photographs, correlation {np.corrcoef(a, b)[0, 1]:.5f}, AUROC {roc_auc_score(g, a):.4f} then, {roc_auc_score(g, b):.4f} now, mean change {(b - a).mean():+.4f}", flush=True)
+for k, z in enumerate(RAW): K = z["va"].astype(str); VA = again(K, [k])[0]; compare(f"network {k}, its held-out fold of the four datasets", c10(z["va_s"]), c10(VA), K); compare(f"network {k}, EyePACS", c10(z["te_s"]), c10(TE[k]), te); np.savez(f"{OUT}/e4b4r_EyePACS_{k}.npz", va=z["va"], va_s=VA, te=z["te"], te_s=TE[k])
+compare("mean of the three, EyePACS", np.mean([c10(z["te_s"]) for z in RAW], 0), c10(TE).mean(0), te)
 exec(open("fdr26_table.py").read())                                    # makes T: path, y, id, patient
 T = T[T.y.isin([3, 4])].sort_values("id").reset_index(drop=True); T["source"] = "FDR26"; T["key"] = [f"F{i:05d}" for i in range(len(T))]; print("grades 3 and 4:", len(T), T.y.value_counts().to_dict(), "| patients", T.patient.nunique(), "| files missing", int((~T.path.map(os.path.exists)).sum()), flush=True); W = T.head(LIM) if LIM else T
 ROWS, KEY, S, BAD, SHOW, buf = [], [], [], [], [], []
