@@ -1,6 +1,6 @@
 # Vessel topology and vessel measurements, severe versus proliferative diabetic retinopathy
 
-Code of the article "Do vessel features add to a deep network for severe versus proliferative diabetic retinopathy? A controlled evaluation on held-out datasets".
+Code of the article "Vessel measurements reduce the probability errors of a deep network at a new hospital: severe versus proliferative diabetic retinopathy".
 
 The scripts are the ones that were run, with their original comments. Each one reads the outputs of the steps before it from `/kaggle/input` (or the folder in the variable `E4_IN`) and writes to `/kaggle/working` (or `E4_OUT`). In the comments, "hospital" means "dataset" and "density" means "vessel measurements".
 
@@ -32,6 +32,23 @@ The scripts are the ones that were run, with their original comments. Each one r
 | `intervals_patients_photographs.py` | Intervals of EyePACS over patients and over photographs, versions of the libraries (S9, S15; needs `e11.py`) | not given |
 | `folds_whole_datasets.py` | Fusion repeated with whole datasets as folds (S9; needs `e11.py`) | `c791400018acc8d4` |
 | `planted_signal_usual_evaluation.py` | Check of the test itself: planted signal, and a usual evaluation (S16; needs `e11.py`) | `eddd4dfb6ffb57a4` |
+| `errors_of_probabilities.py` | Errors of the probabilities on the first five datasets (S17; needs `e11.py`) | `5711fce3711ba35f` |
+| `errors_against_recalibration.py` | The same against usual corrections (S17; needs `e11.py`) | `b1561f5950846ce1` |
+
+## Test on FDR26 (30 December 2026)
+
+The result, with every amendment, is in S17 of the supplement. The dates of the commits show what was public before the result.
+
+| File | What it does |
+| --- | --- |
+| `fdr26_protocol.md` | Protocol, public before any photograph of FDR26 was read |
+| `fdr26_amendment.md` | First amendment: scores computed again from the saved networks |
+| `fdr26_amendment_2.md` | Second amendment: repeated photographs and linked identifiers, before any score was compared with a grade |
+| `fdr26_prepare.py`, `fdr26_table.py` | Maps, crops and network scores, then `feat.py` |
+| `fdr26_overlap.py`, `fdr26_pairs_check.py`, `fdr26_exclude.py` | Search for shared and repeated photographs, list of exclusions |
+| `fdr26_test_v3.py` | The test, run once |
+| `fdr26_test.py`, `fdr26_test_v2.py` | Earlier versions of the test, published but not run on FDR26 |
+| `fdr26_look.py`, `fdr26_size.py` | Description after the test |
 
 `vx.py` runs the VascX vessel model. `explain_resolution.py` and `explain_expert_drawings.py` need it beside them.
 
@@ -41,7 +58,7 @@ The scripts group photographs by a column named `patient`, and some comments spe
 
 ## Data
 
-APTOS 2019, EyePACS, Messidor-2, IDRiD, DDR, MAPLES-DR and Refined IDRiD must be downloaded from their providers. No photograph is included here.
+APTOS 2019, EyePACS, Messidor-2, IDRiD, DDR, FDR26, MAPLES-DR and Refined IDRiD must be downloaded from their providers. No photograph is included here.
 
 ## Other code used
 
