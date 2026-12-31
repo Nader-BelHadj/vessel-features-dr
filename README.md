@@ -50,6 +50,21 @@ The result, with every amendment, is in S17 of the supplement. The dates of the 
 | `fdr26_test.py`, `fdr26_test_v2.py` | Earlier versions of the test, published but not run on FDR26 |
 | `fdr26_look.py`, `fdr26_size.py` | Description after the test |
 
+## Test on the Paraguayan dataset (31 December 2026)
+
+The rule was not met: the new fusion with vessel measurements had a lower Brier score than the usual network (0.224 against 0.320), but not clearly lower than a constant prediction (0.244, p = 0.27). Everything is in S18 of the supplement.
+
+| File | What it does |
+| --- | --- |
+| `paraguay_protocol.md` | Protocol, public before the archive was downloaded |
+| `fusion_unseen_datasets.py` | The new fusion, tried on known datasets before the protocol |
+| `paraguay_prepare.py`, `paraguay_table.py` | Maps, crops and network scores, then `feat.py` |
+| `paraguay_overlap.py`, `paraguay_groups.py` | Search for shared and repeated photographs, list of exclusions |
+| `paraguay_exclusions.md` | Exclusions, public before any score was compared with a grade |
+| `paraguay_test.py` | The test, run once (needs `fdr26_test_v3.py`) |
+| `paraguay_after.py`, `paraguay_after2.py` | Description after the test: fusion of the article, share of grade 4 estimated without grades |
+| `marker_check.py` | Description after the test: role of the marker of a missing optic disc |
+
 `vx.py` runs the VascX vessel model. `explain_resolution.py` and `explain_expert_drawings.py` need it beside them.
 
 ## Groups of photographs
@@ -58,7 +73,7 @@ The scripts group photographs by a column named `patient`, and some comments spe
 
 ## Data
 
-APTOS 2019, EyePACS, Messidor-2, IDRiD, DDR, FDR26, MAPLES-DR and Refined IDRiD must be downloaded from their providers. No photograph is included here.
+APTOS 2019, EyePACS, Messidor-2, IDRiD, DDR, FDR26, the Paraguayan dataset, MAPLES-DR and Refined IDRiD must be downloaded from their providers. No photograph is included here.
 
 ## Other code used
 
